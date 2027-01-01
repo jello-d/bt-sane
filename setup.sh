@@ -10,6 +10,7 @@
 #   ./setup.sh check       tools + deps present; [OK]/[FAIL] markers
 #   ./setup.sh test        run the in-repo suite (test/run)
 #   ./setup.sh version     the packaged version
+#   ./setup.sh deps        the system deps (share/deps), one per line
 #
 # POSIX sh, non-privileged. `install` is bt-le + man ONLY (the contract a
 # provisioner delegates to); the tray icon is a Python/dbus daemon, so it is a
@@ -47,8 +48,6 @@ _pay=$_shr/$PKG                      # the payload root
 VENV=${BT_SANE_VENV:-$_pay/venv}
 OLD_VENV=$HOME/.venvs/bt-sane        # the pre-payload venv, retired
 TOOLS="bt-le bt-mpris"               # the commands linked onto PATH
-DEPS="bluetoothd"                    # bluez daemon; the mount of the suite
-DEPS_SOFT="blueman-manager python3"  # blueman = the right-click manager
 RC=0
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -58,6 +57,14 @@ else _G=; _R=; _Y=; _O=; fi
 ok()   { printf '  %s[OK]%s   %s\n' "$_G" "$_O" "$1"; }
 bad()  { printf '  %s[FAIL]%s %s\n' "$_R" "$_O" "$1"; RC=1; }
 warn() { printf '  %s[WARN]%s %s\n' "$_Y" "$_O" "$1"; }
+
+# --- deps: share/deps, probed through lib/deps_lib ------------------------
+# lib/deps_lib is the shared-notes canonical, vendored; the list is the only
+# copy of the names. deps_report renders it: a missing runtime dep FAILs,
+# a missing test dep WARNs, optional deps are counted, never probed.
+. "$_root/lib/deps_lib"
+# BT_SANE_DEPS_LIST is a TEST seam (test/deps.t feeds a list it can fail).
+DEPS_LIST=${BT_SANE_DEPS_LIST:-$_root/share/deps}
 
 _man_pages() { for _m in "$_root"/man/man*/*.[0-9]; do
   [ -e "$_m" ] && printf '%s\n' "$_m"; done; }
@@ -215,12 +222,7 @@ do_check() {
     *)     ok "mpris bridge: $_m" ;;
   esac
   ok "LE: $("$_pay/bin/bt-le" status 2>/dev/null || echo unknown)"
-  for _d in $DEPS; do
-    command -v "$_d" >/dev/null 2>&1 && ok "dep $_d present" \
-      || warn "dep $_d absent (bluez; the suite needs it)"; done
-  for _d in $DEPS_SOFT; do
-    command -v "$_d" >/dev/null 2>&1 && ok "dep $_d present" \
-      || warn "dep $_d absent (a feature degrades)"; done
+  deps_report "$DEPS_LIST" '  ' || RC=1
   # the tray daemon is opt-in (`service`); audit it only once installed
   if [ -e "$_bin/bt-indicator" ]; then
     [ -x "$VENV/bin/python" ] && ok "tray venv present" \
@@ -238,7 +240,7 @@ do_check() {
   fi
 }
 
-_U="usage: setup.sh [install|service|all|uninstall|check|test|version]"
+_U="usage: setup.sh [install|service|all|uninstall|check|test|version|deps]"
 case "${1:-install}" in
   install)   do_install ;;
   service)   do_service ;;
@@ -247,6 +249,10 @@ case "${1:-install}" in
   check)     do_check; exit "$RC" ;;
   test)      exec sh "$_root/test/run" ;;
   version)   echo "$PKG $VERSION" ;;
+  deps)      [ "$#" -le 1 ] || {
+               echo "setup.sh: deps takes no option ('$2'): one list" >&2
+               exit 1; }
+             deps_lines < "$DEPS_LIST" ;;
   -h|--help|help) echo "$_U" ;;
   *) echo "setup.sh: unknown command '${1:-}'" >&2; echo "$_U" >&2; exit 2 ;;
 esac

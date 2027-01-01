@@ -31,13 +31,14 @@ back for a session that needs LE. The tray icon is passive by construction.
     ./setup.sh all          # install + service
     ./setup.sh check        # tools + deps present; [OK]/[FAIL] markers
     ./setup.sh test         # the in-repo suite (also: sh test/run)
+    ./setup.sh deps         # the system deps (share/deps), one per line
 
 Honors `PREFIX` (default `~/.local`) and the `XDG_*` vars. `install` links
 `bt-le` for `bt-le status` by hand; the tray daemon (`bt-indicator`, a
 Python/dbus daemon) is the opt-in `service` verb. It builds its own venv
-(`dbus-next` + `Pillow`), no `venv-run` dependency. Runtime deps: `bluez`
-(bluetoothd),
-`blueman` (the settings window the clicks open, soft), `python3` (for the tray).
+(`dbus-next` + `Pillow`), no `venv-run` dependency. System deps are
+`share/deps`, the only list (grammar: shared-notes `_install-placement.md`,
+"setup.sh deps"); `check` probes it and a provisioner installs from it.
 
 ## Integration seams
 

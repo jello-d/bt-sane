@@ -1,0 +1,24 @@
+# share/deps - bt-sane's system deps, its ONLY list. `sh setup.sh deps`
+# prints it, `sh setup.sh check` probes it. Grammar and rules: shared-notes
+# _install-placement.md, "setup.sh deps".
+#
+#   <scope> <kind> <arg> <pkg>      pkg `-`: no apt package provides it
+
+# --- runtime ---------------------------------------------------------------
+# bluez: the daemon the whole suite drives; bt-le edits its main.conf and
+# restarts it, bt-mpris masks its mpris-proxy user unit
+runtime cmd bluetoothd bluez
+# setup.sh service builds the tray icon's venv: `python3 -m venv`, whose
+# ensurepip Ubuntu ships apart from python3
+runtime cmd python3  python3
+runtime py  ensurepip python3-venv
+
+# --- optional --------------------------------------------------------------
+# the tray icon's left and right click open blueman's manager
+optional cmd blueman-manager blueman
+# the tray's middle click runs the integrator's root bt-le under `sudo -n`
+optional cmd sudo sudo
+
+# --- test ------------------------------------------------------------------
+# tools.t parses the tray daemon with python's own compiler
+test cmd python3 python3
