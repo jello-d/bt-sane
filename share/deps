@@ -6,8 +6,10 @@
 
 # --- runtime ---------------------------------------------------------------
 # bluez: the daemon the whole suite drives; bt-le edits its main.conf and
-# restarts it, bt-mpris masks its mpris-proxy user unit
-runtime cmd bluetoothd bluez
+# restarts it, bt-mpris masks its mpris-proxy user unit. Probed by that
+# main.conf: bluez ships it everywhere, while bluetoothd is on PATH only on
+# Debian (libexec on Fedora, /usr/lib/bluetooth on Arch)
+runtime file /etc/bluetooth/main.conf bluez
 # setup.sh service builds the tray icon's venv: `python3 -m venv`, whose
 # ensurepip Ubuntu ships apart from python3
 runtime cmd python3  python3
