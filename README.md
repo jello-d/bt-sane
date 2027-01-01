@@ -32,6 +32,7 @@ back for a session that needs LE. The tray icon is passive by construction.
     ./setup.sh check        # tools + deps present; [OK]/[FAIL] markers
     ./setup.sh test         # the in-repo suite (also: sh test/run)
     ./setup.sh deps         # the system deps (share/deps), one per line
+    ./setup.sh deps install # install the missing ones (sudo apt-get)
 
 Honors `PREFIX` (default `~/.local`) and the `XDG_*` vars. `install` links
 `bt-le` for `bt-le status` by hand; the tray daemon (`bt-indicator`, a
